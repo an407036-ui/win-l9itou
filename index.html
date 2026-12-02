@@ -1,79 +1,271 @@
-# win-l9itou
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#00A878">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>وين لقيتو؟</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#25332f}
-header{background:#00A878;color:white;padding:20px;font-size:23px;font-weight:bold}
-main{padding:20px;max-width:550px;margin:auto}
-.welcome{background:#e5f6f0;padding:22px;border-radius:16px;margin:15px 0}
-h1{color:#087c5a}
+body{margin:0;background:#f5f8f7;font-family:Arial,sans-serif;color:#26332f}
+header{background:#00A878;color:white;text-align:center;padding:22px 12px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+main{max-width:480px;margin:28px auto;padding:0 16px}
+.card{background:white;padding:24px 20px;border-radius:16px;box-shadow:0 3px 15px #0000000c}
+h2{color:#008b64;margin-top:0}
 p{line-height:1.8}
-button{width:100%;padding:16px;margin:10px 0;border:0;border-radius:12px;background:#00A878;color:white;font-size:17px;font-weight:bold}
-button.secondary{background:white;color:#00A878;border:1px solid #00A878}
-input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,select{width:100%;padding:13px;border:1px solid #d5e0dc;border-radius:9px;font-size:16px;background:white}
+button{width:100%;border:0;border-radius:9px;padding:14px;margin-top:17px;background:#00A878;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8f5f0;color:#008b64}
+button:disabled{opacity:.5}
 .screen{display:none}
 .screen.active{display:block}
+.small{text-align:center;color:#66736e;font-size:13px}
+.link{color:#008b64;text-decoration:underline;cursor:pointer;font-weight:bold}
+.notice{background:#e8f5f0;padding:12px;border-radius:9px;font-size:14px;margin:14px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions button{min-height:95px;margin:0}
+footer{text-align:center;color:#82908a;font-size:12px;padding:25px}
 </style>
 </head>
 <body>
-<header>🍃 وين لقيتو؟</header>
+
+<header>
+  <h1>وين لقيتو؟</h1>
+  <p>منصة المفقودات والمعثورات الجامعية</p>
+</header>
+
 <main>
-<section id="home" class="screen active">
-<div class="welcome">
-<h1>مرحباً بك!</h1>
-<p>منصة المفقودات والمعثورات في الجامعات والمدارس العليا الجزائرية.</p>
-</div>
-<h3>ماذا تريد أن تفعل؟</h3>
-<button onclick="show('lost')">أضعت شيئاً</button>
-<button onclick="show('found')">وجدت شيئاً</button>
+
+<section id="auth" class="screen active">
+ <div class="card">
+  <h2 id="authTitle">إنشاء حساب جديد</h2>
+  <p>مرحباً بك! أنشئ حسابك للانضمام إلى فضاء مؤسستك الجامعية.</p>
+
+  <label>الاسم الكامل</label>
+  <input id="fullName" type="text" placeholder="أدخل اسمك الكامل">
+
+  <label>البريد الإلكتروني</label>
+  <input id="email" type="email" placeholder="example@email.com">
+
+  <label>كلمة المرور</label>
+  <input id="password" type="password" placeholder="أدخل كلمة المرور">
+
+  <button onclick="register()">إنشاء حساب</button>
+  <p class="small">
+   لديك حساب بالفعل؟
+   <span class="link" onclick="showLogin()">تسجيل الدخول</span>
+  </p>
+  <p class="small" id="authMessage"></p>
+ </div>
 </section>
 
-<section id="lost" class="screen">
-<button class="secondary" onclick="show('home')">رجوع</button>
-<h1>أضعت شيئاً</h1>
-<p>ابحث عن غرضك في الإعلانات.</p>
-<input id="search" placeholder="ابحث باسم الغرض">
-<div id="results"></div>
+<section id="wilaya" class="screen">
+ <div class="card">
+  <h2>اختر ولايتك</h2>
+  <p>حدد الولاية التي توجد بها جامعتك أو مدرستك العليا.</p>
+  <label>الولاية</label>
+  <select id="wilayaSelect">
+   <option value="">-- اختر الولاية --</option>
+  </select>
+  <button onclick="goInstitution()">متابعة</button>
+ </div>
 </section>
 
-<section id="found" class="screen">
-<button class="secondary" onclick="show('home')">رجوع</button>
-<h1>وجدت شيئاً</h1>
-<input id="name" placeholder="اسم الغرض">
-<textarea id="description" placeholder="وصف الغرض"></textarea>
-<input id="place" placeholder="مكان العثور">
-<input id="date" type="date">
-<button onclick="publish()">نشر الإعلان التجريبي</button>
+<section id="institution" class="screen">
+ <div class="card">
+  <h2>اختر مؤسستك</h2>
+  <p>حدد نوع المؤسسة ثم اكتب اسم الجامعة أو المدرسة العليا.</p>
+
+  <label>نوع المؤسسة</label>
+  <select id="institutionType">
+   <option value="">-- اختر النوع --</option>
+   <option value="جامعة">جامعة</option>
+   <option value="مدرسة عليا">مدرسة عليا</option>
+  </select>
+
+  <label>اسم الجامعة أو المدرسة العليا</label>
+  <input id="institutionName" list="institutionSuggestions"
+   placeholder="اكتب اسم مؤسستك">
+  <datalist id="institutionSuggestions">
+   <option value="جامعة الجزائر 1 بن يوسف بن خدة">
+   <option value="جامعة الجزائر 2 أبو القاسم سعد الله">
+   <option value="جامعة الجزائر 3 إبراهيم سلطان شيبوط">
+   <option value="جامعة العلوم والتكنولوجيا هواري بومدين">
+   <option value="جامعة التكوين المتواصل">
+   <option value="جامعة البليدة 1">
+   <option value="جامعة البليدة 2">
+   <option value="جامعة تيزي وزو مولود معمري">
+   <option value="جامعة وهران 1 أحمد بن بلة">
+   <option value="جامعة وهران 2 محمد بن أحمد">
+   <option value="جامعة قسنطينة 1 الإخوة منتوري">
+   <option value="جامعة قسنطينة 2 عبد الحميد مهري">
+   <option value="جامعة قسنطينة 3 صالح بوبنيدر">
+   <option value="جامعة سطيف 1 فرحات عباس">
+   <option value="جامعة سطيف 2 محمد لمين دباغين">
+   <option value="جامعة عنابة باجي مختار">
+   <option value="جامعة بجاية عبد الرحمن ميرة">
+   <option value="جامعة باتنة 1 الحاج لخضر">
+   <option value="جامعة باتنة 2 مصطفى بن بولعيد">
+   <option value="جامعة بسكرة محمد خيضر">
+   <option value="جامعة الجلفة زيان عاشور">
+   <option value="جامعة الأغواط عمار ثليجي">
+   <option value="جامعة أدرار أحمد دراية">
+   <option value="جامعة مستغانم عبد الحميد بن باديس">
+   <option value="جامعة الشلف حسيبة بن بوعلي">
+   <option value="المدرسة الوطنية العليا للإعلام الآلي">
+   <option value="المدرسة الوطنية المتعددة التقنيات">
+   <option value="المدرسة العليا للتجارة">
+   <option value="المدرسة العليا للأساتذة">
+  </datalist>
+
+  <div class="notice">إذا لم تجد مؤسستك في الاقتراحات، اكتب اسمها كاملاً في الخانة.</div>
+  <button onclick="saveInstitution()">تأكيد المؤسسة والدخول</button>
+  <button class="secondary" onclick="show('wilaya')">رجوع</button>
+ </div>
 </section>
+
+<section id="home" class="screen">
+ <div class="card">
+  <h2>مرحباً بك في فضاء مؤسستك</h2>
+  <p id="welcomeText"></p>
+  <div class="notice" id="institutionInfo"></div>
+  <div class="actions">
+   <button onclick="alert('سنضيف صفحة الإبلاغ عن المفقودات في المرحلة القادمة.')">أضعت شيئاً</button>
+   <button onclick="alert('سنضيف نموذج نشر المعثورات في المرحلة القادمة.')">وجدت شيئاً</button>
+  </div>
+  <button class="secondary" onclick="changeInstitution()">تغيير المؤسسة</button>
+  <button class="secondary" onclick="logout()">تسجيل الخروج</button>
+ </div>
+</section>
+
 </main>
+
+<footer>وين لقيتو؟ © 2026</footer>
+
 <script>
-let ads=[];
+const wilayas = [
+"أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة",
+"بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت",
+"تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة",
+"سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم",
+"المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج",
+"بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة",
+"سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت",
+"غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال",
+"بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة"
+];
+
+const wilayaSelect = document.getElementById("wilayaSelect");
+wilayas.forEach(w => {
+ const option = document.createElement("option");
+ option.value = w;
+ option.textContent = w;
+ wilayaSelect.appendChild(option);
+});
+
 function show(id){
-document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-if(id==='lost')render();
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 }
-function publish(){
-let name=document.getElementById('name').value;
-let description=document.getElementById('description').value;
-let place=document.getElementById('place').value;
-let date=document.getElementById('date').value;
-if(!name||!place){alert('أدخل اسم الغرض ومكان العثور');return}
-ads.push({name,description,place,date});
-alert('تمت إضافة الإعلان التجريبي');
-show('home');
+
+function register(){
+ const name = document.getElementById("fullName").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!name || !email || !password){
+  alert("يرجى ملء جميع الخانات.");
+  return;
+ }
+ if(!email.includes("@") || password.length < 6){
+  alert("تأكد من البريد الإلكتروني. يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.");
+  return;
+ }
+
+ const user = {name:name,email:email};
+ localStorage.setItem("winUser",JSON.stringify(user));
+ show("wilaya");
 }
-function render(){
-let q=document.getElementById('search').value||'';
-document.getElementById('results').innerHTML=ads.filter(a=>a.name.includes(q)).map(a=>'<p><b>'+a.name+'</b><br>'+a.place+'</p>').join('');
+
+function showLogin(){
+ document.getElementById("authTitle").textContent="تسجيل الدخول";
+ document.querySelector("#auth button").textContent="دخول";
+ document.querySelector("#auth button").setAttribute("onclick","login()");
+ document.getElementById("fullName").parentElement;
+ document.getElementById("fullName").style.display="none";
+ document.querySelector('label[for="fullName"]');
 }
-document.getElementById('search').addEventListener('input',render);
+
+function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const saved=JSON.parse(localStorage.getItem("winUser")||"null");
+
+ if(!email || !password){
+  alert("أدخل البريد الإلكتروني وكلمة المرور.");
+  return;
+ }
+ if(!saved || saved.email!==email){
+  alert("هذا الحساب غير موجود على هذا الجهاز في النسخة التجريبية. أنشئ حساباً جديداً.");
+  return;
+ }
+ const institution=JSON.parse(localStorage.getItem("winInstitution")||"null");
+ if(institution) showHome();
+ else show("wilaya");
+}
+
+function goInstitution(){
+ if(!wilayaSelect.value){
+  alert("يرجى اختيار الولاية أولاً.");
+  return;
+ }
+ localStorage.setItem("winWilaya",wilayaSelect.value);
+ show("institution");
+}
+
+function saveInstitution(){
+ const type=document.getElementById("institutionType").value;
+ const name=document.getElementById("institutionName").value.trim();
+ if(!type || !name){
+  alert("يرجى اختيار نوع المؤسسة وكتابة اسمها.");
+  return;
+ }
+ const institution={
+  type:type,
+  name:name,
+  wilaya:localStorage.getItem("winWilaya")
+ };
+ localStorage.setItem("winInstitution",JSON.stringify(institution));
+ showHome();
+}
+
+function showHome(){
+ const user=JSON.parse(localStorage.getItem("winUser")||"{}");
+ const inst=JSON.parse(localStorage.getItem("winInstitution")||"{}");
+ document.getElementById("welcomeText").textContent=
+  "أهلاً "+(user.name||"بك")+"، يسعدنا وجودك معنا.";
+ document.getElementById("institutionInfo").textContent=
+  inst.type+" : "+inst.name+" — ولاية "+inst.wilaya;
+ show("home");
+}
+
+function changeInstitution(){
+ localStorage.removeItem("winInstitution");
+ show("wilaya");
+}
+
+function logout(){
+ show("auth");
+}
+
+window.addEventListener("load",()=>{
+ const user=localStorage.getItem("winUser");
+ const institution=localStorage.getItem("winInstitution");
+ if(user && institution) showHome();
+});
 </script>
 </body>
 </html>
